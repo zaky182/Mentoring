@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String             @id @default(cuid())
+  nrp            String             @unique
+  email          String?            @unique
+  passwordHash   String
+  name           String
+  jabatan        String             @default("")
+  penempatan     String             @default("")
+  role           String             @default("MENTEE") // ADMIN | MENTOR | MENTEE | BOTH
+  isAdmin        Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  mentorPrograms MentoringProgram[] @relation("MentorPrograms")
+  menteePrograms MentoringProgram[] @relation("MenteePrograms")
+}
+
+model MentoringProgram {
+  id           String           @id @default(cuid())
+  title        String
+  period       String           @default("2025 - 2026")
+  status       String           @default("ACTIVE") // ACTIVE | COMPLETED | ARCHIVED
+  currentStage Int              @default(1) // 1..5
+  mentorId     String
+  menteeId     String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  mentor       User             @relation("MentorPrograms", fields: [mentorId], references: [id], onDelete: Cascade)
+  mentee       User             @relation("MenteePrograms", fields: [menteeId], references: [id], onDelete: Cascade)
+
+  logs         MentoringLog[]
+  discoverYou  DiscoverYou?
+  actionPlans  ActionPlan[]
+  midPoint     MidPointReview?
+  finalReview  FinalReview?
+  menteeSurvey MenteeSurvey?
+}
+
+model MentoringLog {
+  id           String           @id @default(cuid())
+  programId    String
+  date         String
+  time         String           @default("")
+  location     String           @default("")
+  topic        String
+  actionPlan   String           @default("")
+  resolution   String           @default("")
+  actionStatus String           @default("ON_PROGRESS") // PENDING | ON_PROGRESS | DONE
+  evidenceUrl  String?
+  evidenceName String?
+  createdById  String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  program      MentoringProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+}
+
+model DiscoverYou {
+  id           String           @id @default(cuid())
+  programId    String           @unique
+  date         String           @default("")
+  preTestTitle String           @default("")
+  preTestScore Float?
+  updatedAt    DateTime         @updatedAt
+
+  program      MentoringProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  competencies CompetencyItem[]
+}
+
+model CompetencyItem {
+  id               String      @id @default(cuid())
+  discoverYouId    String
+  category         String      // PENGETAHUAN | KETERAMPILAN | SIKAP
+  aspectTitle      String      @default("")
+  ownedCompetency  String      @default("")
+  currentCondition String      @default("")
+  sortOrder        Int         @default(0)
+
+  discoverYou      DiscoverYou @relation(fields: [discoverYouId], references: [id], onDelete: Cascade)
+}
+
+model ActionPlan {
+  id        String             @id @default(cuid())
+  programId String
+  cycle     Int                // 1 or 2
+  date      String             @default("")
+  mode      String             @default("FOUR_STEP") // FOUR_STEP | COLLABORATIVE
+  updatedAt DateTime           @updatedAt
+
+  program   MentoringProgram   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  trainings TrainingItem[]
+  evalItems TrainingEvalItem[]
+  steps     ActionPlanStep[]
+
+  @@unique([programId, cycle])
+}
+
+model TrainingItem {
+  id               String     @id @default(cuid())
+  actionPlanId     String
+  title            String
+  targetCompetency String     @default("")
+  trainingDate     String     @default("")
+  sortOrder        Int        @default(0)
+
+  actionPlan       ActionPlan @relation(fields: [actionPlanId], references: [id], onDelete: Cascade)
+}
+
+model TrainingEvalItem {
+  id           String     @id @default(cuid())
+  actionPlanId String
+  activity     String
+  result       String     @default("TERLAKSANA") // TERLAKSANA | TIDAK_TERLAKSANA | BUTUH_WAKTU
+  sortOrder    Int        @default(0)
+
+  actionPlan   ActionPlan @relation(fields: [actionPlanId], references: [id], onDelete: Cascade)
+}
+
+model ActionPlanStep {
+  id                String     @id @default(cuid())
+  actionPlanId      String
+  stepKey           String     // I_DO_YOU_SEE | I_DO_YOU_HELP | YOU_DO_I_HELP | YOU_DO_I_SEE | COLLAB_n
+  stepLabel         String
+  planActivity      String     @default("")
+  planTimeframe     String     @default("")
+  actualActivity    String     @default("")
+  actualTimeframe   String     @default("")
+  feedbackApresiasi String     @default("")
+  feedbackEvaluasi  String     @default("")
+  feedbackMotivasi  String     @default("")
+  sortOrder         Int        @default(0)
+
+  actionPlan        ActionPlan @relation(fields: [actionPlanId], references: [id], onDelete: Cascade)
+}
+
+model MidPointReview {
+  id              String           @id @default(cuid())
+  programId       String           @unique
+  date            String           @default("")
+  status          String           @default("DRAFT") // DRAFT | SUBMITTED
+  evalLevel3Json  String           @default("[]")
+
+  // Persepsi Internal Mentor (hanya Mentor & Admin/HR)
+  q1Overall       String           @default("")
+  q2Resources     String           @default("")
+  q3Relationship  String           @default("")
+  q4Collaboration String           @default("")
+  q5LogHelpful    String           @default("")
+  q6Additional    String           @default("")
+
+  // Evaluasi Kuantitatif (Skala 1-5)
+  att1            Float            @default(0)
+  att2            Float            @default(0)
+  att3            Float            @default(0)
+  disc1           Float            @default(0)
+  disc2           Float            @default(0)
+  disc3           Float            @default(0)
+  beh1            Float            @default(0)
+  beh2            Float            @default(0)
+  beh3            Float            @default(0)
+
+  summaryNote     String           @default("")
+  updatedAt       DateTime         @updatedAt
+
+  program         MentoringProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+}
+
+model FinalReview {
+  id                String           @id @default(cuid())
+  programId         String           @unique
+  date              String           @default("")
+  status            String           @default("DRAFT") // DRAFT | SUBMITTED
+
+  // Refleksi Internal Mentor (hanya Mentor & Admin/HR)
+  r1Overview        String           @default("")
+  r2HelpMentee      String           @default("")
+  r3MostUseful      String           @default("")
+  r4Recommend       String           @default("")
+  r5MentorAgain     String           @default("")
+  r6Additional      String           @default("")
+
+  // Post-Test & Remedial
+  postTestScore     Float?
+  remedialScore     Float?
+
+  // Perubahan Perilaku Akhir (Skala 1-5)
+  finalAttendance   Float?
+  finalDiscipline   Float?
+  finalBehavior     Float?
+  behaviorSummary   String           @default("")
+  overallConclusion String           @default("")
+  updatedAt         DateTime         @updatedAt
+
+  program           MentoringProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+}
+
+model MenteeSurvey {
+  id                       String           @id @default(cuid())
+  programId                String           @unique
+  experienceScore          Float
+  programSatisfactionScore Float
+  experienceNote           String           @default("")
+  programTestimonial       String           @default("")
+  submittedAt              DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  program                  MentoringProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+}
