@@ -11,7 +11,6 @@ import {
   Award,
   Star,
   BookOpen,
-  ArrowRight,
   Search,
   Users,
   X,
@@ -124,6 +123,15 @@ export default function DashboardClient({
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!showCreate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowCreate(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showCreate]);
 
   async function handleCreateProgram(e: React.FormEvent) {
     e.preventDefault();
@@ -269,14 +277,14 @@ export default function DashboardClient({
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards (consistent RIUNG Blue + Gold + Neutral palette) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs border-t-4 border-t-[#0B4EA2]">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 border-t-4 border-t-[#0B4EA2]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Program
             </span>
-            <BookOpen className="w-4 h-4 text-[#0B4EA2]" />
+            <BookOpen aria-hidden="true" className="w-4 h-4 text-[#0B4EA2]" />
           </div>
           <p className="text-3xl font-bold text-slate-900 mt-2">{totalCount}</p>
           <p className="text-xs text-slate-500 mt-1">
@@ -284,12 +292,12 @@ export default function DashboardClient({
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs border-t-4 border-t-[#F5C400]">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 border-t-4 border-t-[#F5C400]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Rata-rata Keberhasilan
             </span>
-            <Award className="w-4 h-4 text-[#c99f00]" />
+            <Award aria-hidden="true" className="w-4 h-4 text-[#9a7b00]" />
           </div>
           <p className="text-3xl font-bold text-slate-900 mt-2">
             {avgSuccess}
@@ -302,12 +310,12 @@ export default function DashboardClient({
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs border-t-4 border-t-emerald-500">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 border-t-4 border-t-[#0B4EA2]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Kelulusan Post-Test
             </span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#0B4EA2]" />
           </div>
           <p className="text-3xl font-bold text-slate-900 mt-2">
             {evaluatedPostCount > 0
@@ -319,12 +327,12 @@ export default function DashboardClient({
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs border-t-4 border-t-indigo-500">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 border-t-4 border-t-slate-400">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Kepuasan Mentee
             </span>
-            <Star className="w-4 h-4 text-indigo-600" />
+            <Star aria-hidden="true" className="w-4 h-4 text-slate-600" />
           </div>
           <p className="text-3xl font-bold text-slate-900 mt-2">
             {avgSurvey}
@@ -518,16 +526,16 @@ export default function DashboardClient({
                       <Link
                         href={`/programs/${p.id}/report`}
                         title="Laporan PDF Siap Cetak"
-                        className="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600"
+                        aria-label={`Cetak laporan PDF ${p.title}`}
+                        className="p-2.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600"
                       >
-                        <Printer className="w-4 h-4" />
+                        <Printer aria-hidden="true" className="w-4 h-4" />
                       </Link>
                       <Link
                         href={`/programs/${p.id}`}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B4EA2] hover:bg-[#073775] text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center px-3.5 py-2.5 rounded-lg bg-[#0B4EA2] hover:bg-[#073775] text-white text-xs font-semibold transition-colors"
                       >
                         Buka Workspace
-                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>

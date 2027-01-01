@@ -81,6 +81,15 @@ export default function UsersClient({
     loadUsers();
   }, [loadUsers]);
 
+  useEffect(() => {
+    if (!showModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showModal]);
+
   function openCreate() {
     setEditing(null);
     setForm({
