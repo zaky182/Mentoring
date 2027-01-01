@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     await writeFile(path.join(uploadDir, filename), buffer);
 
     return NextResponse.json({
-      url: `/uploads/${filename}`,
+      url: `/api/uploads/${filename}`,
       name: file.name,
     });
   } catch (err) {

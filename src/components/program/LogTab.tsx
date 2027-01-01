@@ -338,9 +338,14 @@ export default function LogTab({
         <div className="space-y-3">
           {logs.map((log) => {
             const isEditing = editingId === log.id;
+            const resolvedUrl = log.evidenceUrl
+              ? log.evidenceUrl.startsWith("/uploads/")
+                ? `/api${log.evidenceUrl}`
+                : log.evidenceUrl
+              : null;
             const isImg =
-              log.evidenceUrl &&
-              /\.(jpg|jpeg|png|webp|gif)$/i.test(log.evidenceUrl);
+              resolvedUrl &&
+              /\.(jpg|jpeg|png|webp|gif)$/i.test(resolvedUrl);
 
             return (
               <div
@@ -419,18 +424,18 @@ export default function LogTab({
                   </div>
                 </div>
 
-                {log.evidenceUrl && !isEditing && (
+                {resolvedUrl && !isEditing && (
                   <div className="pt-1 flex items-center gap-3">
                     {isImg && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={log.evidenceUrl}
+                        src={resolvedUrl}
                         alt={log.evidenceName || "Evidence"}
                         className="h-16 w-24 object-cover rounded-lg border border-slate-200"
                       />
                     )}
                     <a
-                      href={log.evidenceUrl}
+                      href={resolvedUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B4EA2] hover:underline"
