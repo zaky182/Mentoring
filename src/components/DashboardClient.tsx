@@ -541,35 +541,44 @@ export default function DashboardClient({
                   </div>
                 </div>
 
-                {/* 5-Stage Progress Bar */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100">
-                  <div className="flex items-center justify-between text-[11px] mb-1.5">
-                    <span className="font-semibold text-slate-600">
-                      Tahap Saat Ini:{" "}
-                      <span className="text-[#0B4EA2]">
-                        {STAGE_LABELS[p.currentStage]}
-                      </span>
-                    </span>
-                    <span className="text-slate-400">
-                      {Math.round((p.currentStage / 5) * 100)}%
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {[1, 2, 3, 4, 5].map((st) => (
+                {/* Unified 0-100% Progress Bar (RIUNG Gold -> Royal Blue) */}
+                {(() => {
+                  const pct = Math.round((p.currentStage / 5) * 100);
+                  return (
+                    <div className="mt-4 pt-3.5 border-t border-slate-100">
+                      <div className="flex items-center justify-between text-[11px] mb-1.5">
+                        <span className="font-semibold text-slate-600">
+                          Tahap Saat Ini:{" "}
+                          <span className="text-[#0B4EA2]">
+                            {STAGE_LABELS[p.currentStage]}
+                          </span>
+                        </span>
+                        <span className="font-semibold text-slate-500">
+                          {pct}%
+                        </span>
+                      </div>
                       <div
-                        key={st}
-                        className={`h-1.5 rounded-full ${
-                          st < p.currentStage
-                            ? "bg-[#0B4EA2]"
-                            : st === p.currentStage
-                            ? "bg-[#F5C400]"
-                            : "bg-slate-200"
-                        }`}
-                        title={STAGE_LABELS[st]}
-                      />
-                    ))}
-                  </div>
-                </div>
+                        className="h-2 w-full rounded-full bg-slate-200 overflow-hidden"
+                        role="progressbar"
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Progres ${p.title}: ${pct}%`}
+                      >
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${pct}%`,
+                            backgroundImage:
+                              "linear-gradient(90deg, #F5C400 0%, #FBBF24 25%, #3B82F6 68%, #0B4EA2 100%)",
+                            backgroundSize: `${(100 / Math.max(pct, 1)) * 100}% 100%`,
+                            backgroundPosition: "left center",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })}
