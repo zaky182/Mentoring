@@ -69,9 +69,9 @@ export default function AppShell({
 
   return (
     <div className="min-h-screen flex bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#073775] text-white shrink-0 border-r border-blue-950 no-print">
-        <div className="p-5 bg-white border-b-4 border-[#F5C400]">
+      {/* Desktop Sidebar (locked to viewport height) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-[#073775] text-white shrink-0 border-r border-blue-950 no-print">
+        <div className="p-5 bg-white border-b-4 border-[#F5C400] shrink-0">
           <Link href="/" className="flex flex-col items-center gap-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -85,7 +85,7 @@ export default function AppShell({
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1.5">
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
