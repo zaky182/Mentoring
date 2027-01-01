@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   description:
     "Platform Monitoring Proses Mentoring Karyawan — RIUNG Mining Contractor",
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: "/favicon.png?v=2",
+    shortcut: "/favicon.png?v=2",
+    apple: "/favicon.png?v=2",
   },
 };
 
